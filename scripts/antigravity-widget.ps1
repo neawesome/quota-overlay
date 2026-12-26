@@ -1,4 +1,4 @@
-﻿# Защита от дубликатов: если виджет уже запущен, тихо выходим
+﻿# Single-instance guard
 $script:CreatedNew = $false
 $script:SingleMutex = New-Object System.Threading.Mutex($true, "Local\AntigravityQuotaOverlayWidgetMutex", [ref]$script:CreatedNew)
 if (-not $script:CreatedNew) { exit 0 }
@@ -9,7 +9,7 @@ Add-Type -AssemblyName WindowsBase
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
-# Win32 глобальный хоткей (Alt + H)
+# Win32 global hotkey (Alt + H)
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
@@ -35,7 +35,7 @@ function Write-Log($msg) {
     } catch {}
 }
 
-# --- Состояние ---
+# --- State ---
 $script:Modes = @("fiveHour", "weekly", "burn")
 $script:ModeIndex = 0
 $script:AutoCycle = $true
@@ -54,13 +54,13 @@ $script:Data = @{
     live          = $false
     fiveHour      = 67.0
     weekly        = 3.0
-    fiveHourReset = "2ч 14м"
-    weeklyReset   = "4д 11ч"
+    fiveHourReset = "2h 14m"
+    weeklyReset   = "4d 11h"
     burnPerHour   = 1.0
     error         = ""
 }
 
-# --- Конфиг ---
+# --- Config ---
 $script:Config = @{ version = 2; x = 40; y = 40; scale = 1.0; autoCycle = $true; demoMode = $false; topMost = $true }
 if (Test-Path $script:ConfigFile) {
     try {
@@ -92,7 +92,7 @@ function Save-Config {
     } catch {}
 }
 
-# --- История для расчёта расхода за час (Σ) ---
+# --- Hourly burn-rate history ---
 $script:History = New-Object System.Collections.ArrayList
 if (Test-Path $script:HistoryFile) {
     try {
@@ -140,17 +140,17 @@ function Format-Countdown($iso) {
     try {
         $dt = [DateTimeOffset]::Parse($iso)
         $diff = $dt - [DateTimeOffset]::UtcNow
-        if ($diff.TotalMinutes -le 0) { return "скоро" }
+        if ($diff.TotalMinutes -le 0) { return "soon" }
         $d = [int][math]::Floor($diff.TotalDays)
         $h = $diff.Hours
         $m = $diff.Minutes
-        if ($d -gt 0) { return "${d}д ${h}ч" }
-        if ($h -gt 0) { return "${h}ч ${m}м" }
-        return "${m}м"
+        if ($d -gt 0) { return "${d}d ${h}h" }
+        if ($h -gt 0) { return "${h}h ${m}m" }
+        return "${m}m"
     } catch { return $null }
 }
 
-# --- Асинхронный опрос agy.exe usage --json ---
+# --- Async agy usage --json polling ---
 $script:PollPs = $null
 $script:PollHandle = $null
 
@@ -160,8 +160,8 @@ function Start-UsagePoll {
             live          = $false
             fiveHour      = 67.0
             weekly        = 3.0
-            fiveHourReset = "2ч 14м"
-            weeklyReset   = "4д 11ч"
+            fiveHourReset = "2h 14m"
+            weeklyReset   = "4d 11h"
             burnPerHour   = 1.0
             error         = ""
         }
@@ -263,11 +263,11 @@ function Check-PollResult {
     }
 }
 
-# --- Компактный XAML Интерфейс ---
+# --- Compact WPF UI ---
 [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Antigravity Limits"
+        Title="Quota Overlay"
         Width="280" Height="88"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -364,7 +364,7 @@ function Check-PollResult {
                         <Ellipse Width="11.5" Height="11.5" Canvas.Left="0.75" Canvas.Top="0.75" Stroke="#F4F5F7" StrokeThickness="1.6" />
                         <Path Data="M 6.5,3.6 L 6.5,6.5 L 8.7,7.8" Stroke="#F4F5F7" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                     </Canvas>
-                    <TextBlock x:Name="PillLabel" Text="Лимиты:" Foreground="#EBF4F5F7"
+                    <TextBlock x:Name="PillLabel" Text="Limits:" Foreground="#EBF4F5F7"
                                FontFamily="Segoe UI" FontSize="12.5" FontWeight="Bold"
                                VerticalAlignment="Center" Margin="0,0,4,1" />
                     <TextBlock x:Name="PillValue" Text="67%" Foreground="#FFFFFF"
@@ -414,7 +414,7 @@ function Toggle-WidgetVisibility {
     }
 }
 
-# Регистрация глобального хоткея Alt + H
+# Register global hotkey Alt + H
 $script:HwndSource = $null
 $script:WindowHandle = [IntPtr]::Zero
 $window.Add_SourceInitialized({
@@ -438,7 +438,7 @@ $window.Add_SourceInitialized({
     }
 })
 
-# --- Анимационные переменные (60 FPS) ---
+# --- Animation state (60 FPS) ---
 $script:CurPct = 0.0
 $script:TargetPct = 67.0
 $script:CurNum = 0.0
@@ -447,8 +447,8 @@ $script:NumSuffix = "%"
 $script:NumDecimals = 0
 $script:CurBurnOpacity = 0.0
 $script:TargetBurnOpacity = 0.0
-$script:CurPillWidth = 112.0
-$script:TargetPillWidth = 112.0
+$script:CurPillWidth = 104.0
+$script:TargetPillWidth = 104.0
 $script:CurBadgeScale = 1.0
 $script:CurSlideY = 0.0
 $script:CurTextOpacity = 1.0
@@ -476,44 +476,44 @@ function Apply-TargetState {
         $BadgeText.Text = "1"
         $BadgeBorder.Background = [System.Windows.Media.BrushConverter]::new().ConvertFrom("#FFFFFF")
         $ClockIcon.Visibility = [System.Windows.Visibility]::Collapsed
-        $PillLabel.Text = "Лимиты:"
+        $PillLabel.Text = "Limits:"
         $script:TargetPct = $val
         $script:TargetNum = $val
         $script:NumSuffix = "%"
         $script:NumDecimals = 0
         $script:TargetBurnOpacity = 0.0
-        $script:TargetPillWidth = if ($val -ge 100) { 120.0 } elseif ($val -ge 10) { 113.0 } else { 106.0 }
-        $reset = if ($script:Data.fiveHourReset) { " • сброс: $($script:Data.fiveHourReset)" } else { "" }
-        $demoTag = if ($script:DemoMode -or -not $script:Data.live) { " [ДЕМО]" } else { "" }
-        $RootGrid.ToolTip = "Antigravity (5ч)$reset$demoTag`nКлик — переключить | Alt+H — скрыть | ПКМ — меню"
+        $script:TargetPillWidth = if ($val -ge 100) { 114.0 } elseif ($val -ge 10) { 107.0 } else { 100.0 }
+        $reset = if ($script:Data.fiveHourReset) { " • resets in $($script:Data.fiveHourReset)" } else { "" }
+        $demoTag = if ($script:DemoMode -or -not $script:Data.live) { " [DEMO]" } else { "" }
+        $RootGrid.ToolTip = "Antigravity (5h)$reset$demoTag`nClick — switch | Alt+H — hide | Right-click — menu"
     } elseif ($mode -eq "weekly") {
         $val = [double]$script:Data.weekly
         $BadgeText.Text = "2"
         $BadgeBorder.Background = [System.Windows.Media.BrushConverter]::new().ConvertFrom("#FFFFFF")
         $ClockIcon.Visibility = [System.Windows.Visibility]::Collapsed
-        $PillLabel.Text = "Лимиты:"
+        $PillLabel.Text = "Limits:"
         $script:TargetPct = $val
         $script:TargetNum = $val
         $script:NumSuffix = "%"
         $script:NumDecimals = 0
         $script:TargetBurnOpacity = 0.0
-        $script:TargetPillWidth = if ($val -ge 100) { 120.0 } elseif ($val -ge 10) { 113.0 } else { 106.0 }
-        $reset = if ($script:Data.weeklyReset) { " • сброс: $($script:Data.weeklyReset)" } else { "" }
-        $demoTag = if ($script:DemoMode -or -not $script:Data.live) { " [ДЕМО]" } else { "" }
-        $RootGrid.ToolTip = "Antigravity (неделя)$reset$demoTag`nКлик — переключить | Alt+H — скрыть | ПКМ — меню"
+        $script:TargetPillWidth = if ($val -ge 100) { 114.0 } elseif ($val -ge 10) { 107.0 } else { 100.0 }
+        $reset = if ($script:Data.weeklyReset) { " • resets in $($script:Data.weeklyReset)" } else { "" }
+        $demoTag = if ($script:DemoMode -or -not $script:Data.live) { " [DEMO]" } else { "" }
+        $RootGrid.ToolTip = "Antigravity (weekly)$reset$demoTag`nClick — switch | Alt+H — hide | Right-click — menu"
     } else {
         $val = [double]$script:Data.burnPerHour
         $BadgeText.Text = "Σ"
         $BadgeBorder.Background = [System.Windows.Media.BrushConverter]::new().ConvertFrom("#A7F3D0")
         $ClockIcon.Visibility = [System.Windows.Visibility]::Visible
-        $PillLabel.Text = "За час:"
+        $PillLabel.Text = "Per hour:"
         $script:TargetNum = $val
-        $script:NumSuffix = " п.п."
+        $script:NumSuffix = " pp"
         $script:NumDecimals = 1
         $script:TargetBurnOpacity = 1.0
-        $script:TargetPillWidth = 136.0
-        $demoTag = if ($script:DemoMode -or -not $script:Data.live) { " [ДЕМО]" } else { "" }
-        $RootGrid.ToolTip = "Antigravity • расход за последний час$demoTag`nКлик — переключить | Alt+H — скрыть | ПКМ — меню"
+        $script:TargetPillWidth = 138.0
+        $demoTag = if ($script:DemoMode -or -not $script:Data.live) { " [DEMO]" } else { "" }
+        $RootGrid.ToolTip = "Antigravity • hourly burn rate$demoTag`nClick — switch | Alt+H — hide | Right-click — menu"
     }
 
     if ($mode -ne "burn") {
@@ -536,7 +536,7 @@ function Cycle-Mode {
     Apply-TargetState
 }
 
-# --- Контекстное меню (ПКМ) ---
+# --- Context Menu ---
 function Build-ContextMenu {
     $cm = New-Object System.Windows.Controls.ContextMenu
 
@@ -553,30 +553,30 @@ function Build-ContextMenu {
     }
 
     $cur = $script:Modes[$script:ModeIndex]
-    & $addItem "1 — 5-часовой лимит" ($cur -eq "fiveHour") { $script:ModeIndex = 0; $script:LastCycleTick = [Environment]::TickCount; $script:CurBadgeScale = 1.22; $script:CurSlideY = 5.0; Apply-TargetState }
-    & $addItem "2 — Недельный лимит" ($cur -eq "weekly") { $script:ModeIndex = 1; $script:LastCycleTick = [Environment]::TickCount; $script:CurBadgeScale = 1.22; $script:CurSlideY = 5.0; Apply-TargetState }
-    & $addItem "Σ — Расход за час" ($cur -eq "burn") { $script:ModeIndex = 2; $script:LastCycleTick = [Environment]::TickCount; $script:CurBadgeScale = 1.22; $script:CurSlideY = 5.0; Apply-TargetState }
+    & $addItem "1 — 5-Hour Limit" ($cur -eq "fiveHour") { $script:ModeIndex = 0; $script:LastCycleTick = [Environment]::TickCount; $script:CurBadgeScale = 1.22; $script:CurSlideY = 5.0; Apply-TargetState }
+    & $addItem "2 — Weekly Limit" ($cur -eq "weekly") { $script:ModeIndex = 1; $script:LastCycleTick = [Environment]::TickCount; $script:CurBadgeScale = 1.22; $script:CurSlideY = 5.0; Apply-TargetState }
+    & $addItem "Σ — Hourly Burn Rate" ($cur -eq "burn") { $script:ModeIndex = 2; $script:LastCycleTick = [Environment]::TickCount; $script:CurBadgeScale = 1.22; $script:CurSlideY = 5.0; Apply-TargetState }
     [void]$cm.Items.Add((New-Object System.Windows.Controls.Separator))
 
-    & $addItem "Скрыть виджет (Alt+H)" $null { Toggle-WidgetVisibility }
-    & $addItem "Обновить сейчас" $null { Start-UsagePoll }
-    & $addItem "Автопереключение (30 сек)" $script:AutoCycle {
+    & $addItem "Hide Widget (Alt+H)" $null { Toggle-WidgetVisibility }
+    & $addItem "Refresh Now" $null { Start-UsagePoll }
+    & $addItem "Auto-Cycle (30s)" $script:AutoCycle {
         $script:AutoCycle = -not $script:AutoCycle
         $script:LastCycleTick = [Environment]::TickCount
         Save-Config
     }
-    & $addItem "Демо-режим" $script:DemoMode {
+    & $addItem "Demo Mode" $script:DemoMode {
         $script:DemoMode = -not $script:DemoMode
         Save-Config
         Start-UsagePoll
     }
-    & $addItem "Поверх всех окон" ([bool]$window.Topmost) {
+    & $addItem "Always on Top" ([bool]$window.Topmost) {
         $window.Topmost = -not $window.Topmost
         Save-Config
     }
 
     $scaleMenu = New-Object System.Windows.Controls.MenuItem
-    $scaleMenu.Header = "Масштаб"
+    $scaleMenu.Header = "Scale"
     foreach ($s in @(0.85, 1.0, 1.2)) {
         $si = New-Object System.Windows.Controls.MenuItem
         $si.Header = "$([int]($s * 100))%"
@@ -595,12 +595,12 @@ function Build-ContextMenu {
     }
     [void]$cm.Items.Add($scaleMenu)
     [void]$cm.Items.Add((New-Object System.Windows.Controls.Separator))
-    & $addItem "Закрыть виджет" $null { $window.Close() }
+    & $addItem "Exit" $null { $window.Close() }
 
     return $cm
 }
 
-# --- Мышь: перетаскивание + клик ---
+# --- Mouse: drag + click ---
 $RootGrid.Add_MouseLeftButtonDown({
     param($s, $e)
     $beforeX = $window.Left
@@ -619,11 +619,10 @@ $RootGrid.Add_MouseRightButtonUp({
     $cm.IsOpen = $true
 })
 
-# --- Главный 60 FPS таймер анимации ---
+# --- 60 FPS animation loop ---
 $timer = New-Object System.Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromMilliseconds(16)
 $timer.Add_Tick({
-    # Плавное скрытие / появление по Alt+H
     if ([math]::Abs($script:TargetWinOpacity - $script:CurWinOpacity) -gt 0.01) {
         $script:CurWinOpacity += ($script:TargetWinOpacity - $script:CurWinOpacity) * 0.25
         $window.Opacity = $script:CurWinOpacity
@@ -676,7 +675,7 @@ $timer.Add_Tick({
     }
 })
 
-# --- Системный трей ---
+# --- System Tray ---
 $script:NotifyIcon = $null
 try {
     $bmp = New-Object System.Drawing.Bitmap(32, 32)
@@ -690,7 +689,7 @@ try {
     $iconHandle = $bmp.GetHicon()
     $script:NotifyIcon = New-Object System.Windows.Forms.NotifyIcon
     $script:NotifyIcon.Icon = [System.Drawing.Icon]::FromHandle($iconHandle)
-    $script:NotifyIcon.Text = "Antigravity Limits (Alt+H — скрыть/показать)"
+    $script:NotifyIcon.Text = "Quota Overlay (Alt+H — hide/show)"
     $script:NotifyIcon.Visible = $true
     $script:NotifyIcon.Add_Click({
         param($s, $e)
@@ -699,10 +698,10 @@ try {
         }
     })
     $trayMenu = New-Object System.Windows.Forms.ContextMenuStrip
-    [void]$trayMenu.Items.Add("Скрыть / Показать (Alt+H)", $null, { $window.Dispatcher.Invoke([Action]{ Toggle-WidgetVisibility }) })
-    [void]$trayMenu.Items.Add("Обновить сейчас", $null, { $window.Dispatcher.Invoke([Action]{ Start-UsagePoll }) })
-    [void]$trayMenu.Items.Add("Сбросить позицию", $null, { $window.Dispatcher.Invoke([Action]{ $window.Left = 40; $window.Top = 40; Save-Config }) })
-    [void]$trayMenu.Items.Add("Выход", $null, { $window.Dispatcher.Invoke([Action]{ $window.Close() }) })
+    [void]$trayMenu.Items.Add("Hide / Show (Alt+H)", $null, { $window.Dispatcher.Invoke([Action]{ Toggle-WidgetVisibility }) })
+    [void]$trayMenu.Items.Add("Refresh Now", $null, { $window.Dispatcher.Invoke([Action]{ Start-UsagePoll }) })
+    [void]$trayMenu.Items.Add("Reset Position", $null, { $window.Dispatcher.Invoke([Action]{ $window.Left = 40; $window.Top = 40; Save-Config }) })
+    [void]$trayMenu.Items.Add("Exit", $null, { $window.Dispatcher.Invoke([Action]{ $window.Close() }) })
     $script:NotifyIcon.ContextMenuStrip = $trayMenu
 } catch {}
 

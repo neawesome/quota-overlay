@@ -3,5 +3,5 @@
   "name": "quota-overlay",
   "displayName": "Quota Overlay",
   "version": "1.0.0",
-  "description": "Компактный плавающий оверлей лимитов поверх всех окон с автозапуском при старте сессии (Alt+H — скрыть/показать)."
+  "description": "Compact always-on-top Windows quota widget for Google Antigravity with SessionStart auto-launch and Alt+H toggle."
 }

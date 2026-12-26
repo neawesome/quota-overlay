@@ -16,6 +16,6 @@ agy login
 
 ## Install plugin
 ```powershell
-agy plugin install [https://github.com/](https://github.com/)<neawesome>/quota-overlay
+agy plugin install [https://github.com/](https://github.com/)neawesome/quota-overlay
 ```
 Or download and run install-plugin.bat (scripts/start.vbs for standalone launch).

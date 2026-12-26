@@ -1,0 +1,16 @@
+{
+  "quota-overlay-autostart": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "wscript.exe scripts\\start.vbs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

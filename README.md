@@ -14,7 +14,7 @@ irm [https://antigravity.google/cli/install.ps1](https://antigravity.google/cli/
 agy login
 ```
 
-##Install plugin
+## Install plugin
 ```powershell
 agy plugin install [https://github.com/](https://github.com/)<neawesome>/quota-overlay
 ```

@@ -11,11 +11,12 @@ Compact always-on-top quota widget & plugin for **Google Antigravity** (Windows 
 Requires [Antigravity CLI (`agy`)](https://antigravity.google/docs/getting-started/) signed in to your Google account:
 ```powershell
 irm [https://antigravity.google/cli/install.ps1](https://antigravity.google/cli/install.ps1) | iex
-agy login
+& "$env:LOCALAPPDATA\agy\bin\agy.exe" login
 ```
 
 ## Install plugin
 ```powershell
-[https://github.com/neawesome/quota-overlay](https://github.com/neawesome/quota-overlay)
+git clone https://github.com/neawesome/quota-overlay
+agy plugin install .\quota-overlay
 ```
 Or download and run install-plugin.bat (scripts/start.vbs for standalone launch).
